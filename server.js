@@ -4,6 +4,7 @@ import express from "express";
 import { initDb } from "./db.js";
 import authRoutes from "./auth.js";
 import matchRoutes from "./matches.js";
+import chatRoutes from "./chat.js";
 import { startSimulator } from "./simulator.js";
 import { attachHub, broadcast } from "./hub.js";
 
@@ -16,6 +17,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
+app.use("/api/matches", chatRoutes);
 
 const server = http.createServer(app);
 attachHub(server);
