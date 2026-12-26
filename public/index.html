@@ -39,6 +39,7 @@ li:last-child{border:0}
 li small{display:block;color:var(--mut)}
 input,button,select{font:inherit;min-width:0;min-height:46px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#f7f9fc;color:var(--ink)}
 button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
 form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}form input,form select{flex:1 1 140px}
 #answer:not(:empty){background:#eef3ff;border-left:4px solid var(--blue);border-radius:10px;padding:12px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px;gap:6px}
@@ -68,26 +69,26 @@ nav button[aria-pressed=true]{background:#e8eefc;color:var(--blue)}
 <div class="teams"><span class="badge" id="t1">IND</span><span>vs</span><span class="badge" id="t2">AUS</span></div>
 <div class="center" aria-live="polite"><div id="teams"></div><div id="score">–</div><div id="meta" class="m">Waiting for the next ball</div><div id="who"></div></div>
 <div id="flash" role="status" hidden></div>
-<div id="over" aria-label="Balls in this over"></div>
+<div id="over" role="group" aria-label="Balls in this over"></div>
 </div></header>
 <main>
 <div class="col">
-<section data-t="live"><h2>Highlights</h2><ul id="high"><li class="m">Fours, sixes and wickets appear here.</li></ul></section>
-<section data-t="live"><h2>Ball by ball</h2><ul id="feed"><li class="m">No balls yet.</li></ul></section>
+<section data-t="live"><h2>Highlights</h2><ul id="high" tabindex="0" aria-label="Highlights"><li class="m">Fours, sixes and wickets appear here.</li></ul></section>
+<section data-t="live"><h2>Ball by ball</h2><ul id="feed" tabindex="0" aria-label="Ball by ball commentary"><li class="m">No balls yet.</li></ul></section>
 <section data-t="predict"><h2>Predict next over</h2><div id="next" class="m">Loading…</div>
 <form id="predict"><select id="bucket" aria-label="Runs in the over"><option>0-5</option><option>6-10</option><option>11+</option></select><button>Predict</button></form>
 <p id="predMsg" class="m" role="status"></p></section>
-<section data-t="predict"><h2>Leaderboard</h2><ul id="board"><li class="m">Loading…</li></ul></section>
+<section data-t="predict"><h2>Leaderboard</h2><ul id="board" tabindex="0" aria-label="Leaderboard"><li class="m">Loading…</li></ul></section>
 </div>
 <div class="col">
 <section id="authBox"><h2>Sign up or log in</h2>
 <p class="m">Needed to predict, chat and ask.</p>
-<form id="auth"><input id="name" aria-label="Name (sign up only)" placeholder="Name (sign up only)"><input id="email" type="email" aria-label="Email" placeholder="Email" required><input id="pass" type="password" aria-label="Password" placeholder="Password" minlength="6" required><button value="signup">Sign up</button><button value="login">Log in</button></form>
+<form id="auth"><input id="name" aria-label="Name (sign up only)" placeholder="Name (sign up only)"><input id="email" type="email" aria-label="Email" placeholder="Email" required><input id="pass" type="password" aria-label="Password" placeholder="Password" minlength="6" required><button value="login">Log in</button><button value="signup" class="alt">Sign up</button></form>
 <p id="authMsg" class="m" role="alert"></p></section>
 <section data-t="ask"><h2>Ask the match</h2>
 <form id="ask"><input id="q" aria-label="Question" placeholder="Who is the top scorer?" maxlength="300" required><button>Ask</button><button type="button" id="mic" hidden>🎤 Speak</button></form>
 <p id="answer" role="status"></p></section>
-<section data-t="chat"><h2>Fan chat</h2><ul id="chat"><li class="m">No messages yet.</li></ul>
+<section data-t="chat"><h2>Fan chat</h2><div role="log"><ul id="chat" tabindex="0" aria-label="Chat messages"><li class="m">No messages yet.</li></ul></div>
 <form id="say"><input id="text" aria-label="Chat message" maxlength="300" required><button>Send</button></form>
 <p id="chatMsg" class="m" role="alert"></p></section>
 </div>
@@ -101,14 +102,19 @@ document.querySelectorAll("nav button").forEach(n => n.onclick = () => {
   scrollTo(0, 0);
 });
 const M = "/api/matches/demo";
-let overKey = "", token = "", last = 0, next = null, teams = ["India", "Australia"];
+let overKey = "", token = "", last = 0, next = null, retry = 0, teams = ["India", "Australia"];
 try { token = localStorage.getItem("token") || ""; } catch {}
 $("authBox").hidden = !!token;
 
 async function api(url, body) {
   const headers = { "Content-Type": "application/json" };
   if (token) headers.Authorization = "Bearer " + token;
-  const r = await fetch(url, body ? { method: "POST", headers, body: JSON.stringify(body) } : { headers });
+  let r;
+  try {
+    r = await fetch(url, body ? { method: "POST", headers, body: JSON.stringify(body) } : { headers });
+  } catch {
+    throw new Error("Network problem. Check your connection and try again.");
+  }
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && token) { token = ""; $("authBox").hidden = false; }
   if (!r.ok) throw new Error(data.error || "Something went wrong");
@@ -150,7 +156,7 @@ function showBall(b) {
   $("score").append(ov);
   $("meta").textContent = "Run rate " + s.runRate + (s.target ? " · Target " + s.target : "");
   const key = `${b.cycle}-${b.innings}-${b.over}`;
-  if (key !== overKey) { overKey = key; $("over").textContent = ""; }
+  if (key !== overKey) { overKey = key; $("over").textContent = ""; loadNext(); }
   const chip = document.createElement("span");
   chip.textContent = b.wicket ? "W" : b.totalRuns + (b.legal ? "" : "*");
   chip.className = b.wicket ? "out" : b.runs === 6 ? "six" : b.runs === 4 ? "four" : "";
@@ -181,13 +187,18 @@ function showBall(b) {
 
 function connect() {
   const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?matchId=demo&since=${last}`);
-  ws.onopen = () => $("net").textContent = "● Live";
+  ws.onopen = () => { retry = 0; $("net").textContent = "● Live"; };
   ws.onmessage = e => {
     const d = JSON.parse(e.data);
-    if (d.type === "ball") { showBall(d); loadNext(); }
+    if (d.type === "ball") showBall(d);
     if (d.type === "chat") add("chat", d.name + ": " + d.text);
+    if (d.type === "leaderboard") renderBoard(d.leaderboard);
   };
-  ws.onclose = () => { $("net").textContent = "Connection lost. Reconnecting…"; setTimeout(connect, 2000); };
+  ws.onclose = () => {
+    $("net").textContent = "Connection lost. Reconnecting…";
+    // Wait longer after each failure (max 15s) plus a random bit so fans do not all return at once.
+    setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000) + Math.random() * 1000);
+  };
 }
 
 async function loadNext() {
@@ -197,13 +208,15 @@ async function loadNext() {
   } catch { $("next").textContent = "Could not load the next over."; }
 }
 
+function renderBoard(rows) {
+  $("board").innerHTML = '<li class="m">No scores yet. Make a prediction!</li>';
+  rows.slice(0, 10).forEach(r => add("board", `${r.rank}. ${r.name}: ${r.points} points`));
+  $("board").scrollTop = 0;
+}
+
 async function loadBoard() {
-  try {
-    const { leaderboard } = await api(M + "/leaderboard");
-    $("board").innerHTML = '<li class="m">No scores yet. Make a prediction!</li>';
-    leaderboard.slice(0, 10).forEach(r => add("board", `${r.rank}. ${r.name}: ${r.points} points`));
-    $("board").scrollTop = 0;
-  } catch { $("board").innerHTML = '<li class="m">Could not load the leaderboard.</li>'; }
+  try { renderBoard((await api(M + "/leaderboard")).leaderboard); }
+  catch { $("board").innerHTML = '<li class="m">Could not load the leaderboard.</li>'; }
 }
 
 function onSubmit(id, msg, fn) {
@@ -223,6 +236,7 @@ onSubmit("auth", "authMsg", async e => {
   return "";
 });
 onSubmit("predict", "predMsg", async () => {
+  if (!next) throw new Error("The next over is not loaded yet. Please try again.");
   await api(M + "/predictions", { innings: next.innings, over: next.over, bucket: $("bucket").value });
   return `Saved ${$("bucket").value} for over ${next.over + 1}.`;
 });
