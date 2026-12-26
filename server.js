@@ -5,9 +5,11 @@ import { initDb } from "./db.js";
 import authRoutes from "./auth.js";
 import matchRoutes from "./matches.js";
 import chatRoutes from "./chat.js";
-import { startSimulator } from "./simulator.js";
-import { attachHub, broadcast } from "./hub.js";
 import predictionRoutes from "./predictions.js";
+import askRoutes from "./ask.js";
+import { publishBall, watchFans } from "./commentary.js";
+import { startSimulator } from "./simulator.js";
+import { attachHub } from "./hub.js";
 
 const app = express();
 app.use(express.json());
@@ -20,14 +22,16 @@ app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
 app.use("/api/matches", chatRoutes);
 app.use("/api/matches", predictionRoutes);
+app.use("/api/matches", askRoutes);
 
 const server = http.createServer(app);
 attachHub(server);
+watchFans(server);
 
 const PORT = process.env.PORT || 3000;
 
 initDb()
-  .then(() => startSimulator({ onBall: (ball) => broadcast(ball.matchId, ball) }))
+  .then(() => startSimulator({ onBall: publishBall }))
   .then(() => server.listen(PORT, () => console.log("Server running on " + PORT)))
   .catch((err) => {
     console.error("Startup failed:", err.message);
