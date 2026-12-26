@@ -163,6 +163,8 @@ function showBall(b) {
   $("over").append(chip);
   $("t1").classList.toggle("on", s.innings === 1);
   $("t2").classList.toggle("on", s.innings === 2);
+  $("t1").textContent = s.innings === 1 ? "IND " + s.runs + "/" + s.wickets : "IND " + (s.target - 1);
+  $("t2").textContent = s.innings === 2 ? "AUS " + s.runs + "/" + s.wickets : "AUS yet to bat";
   $("who").textContent = `${b.batter} facing ${b.bowler}`;
   add("feed", b.commentary || `${b.bowler} to ${b.batter}`, true);
   const li = $("feed").firstElementChild, dot = chip.cloneNode(true), text = document.createElement("div"), small = document.createElement("small");
