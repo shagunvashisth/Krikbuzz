@@ -65,7 +65,7 @@ nav button[aria-pressed=true]{background:#e8eefc;color:var(--blue)}
 </head>
 <body data-tab="live">
 <header><div class="wrap">
-<div class="top"><h1>Krikbuzz Live</h1><p id="net" role="status">Loading match…</p></div>
+<div class="top"><h1>Krikbuzz Live</h1><button type="button" id="logout" style="margin-left:auto;min-height:34px;padding:4px 12px">Log out</button><p id="net" role="status">Loading match…</p></div>
 <div class="teams"><span class="badge" id="t1">IND</span><span>vs</span><span class="badge" id="t2">AUS</span></div>
 <div class="center" aria-live="polite"><div id="teams"></div><div id="score">–</div><div id="meta" class="m">Waiting for the next ball</div><div id="who"></div></div>
 <div id="flash" role="status" hidden></div>
@@ -105,6 +105,17 @@ const M = "/api/matches/demo";
 let overKey = "", token = "", last = 0, next = null, retry = 0, teams = ["India", "Australia"];
 try { token = localStorage.getItem("token") || ""; } catch {}
 $("authBox").hidden = !!token;
+$("logout").hidden = !token;
+$("logout").onclick = () => {
+  try { localStorage.removeItem("token"); } catch {}
+  location.reload();
+};
+$("auth").addEventListener("submit", () => {
+  const wait = setInterval(() => {
+    if (token) { $("logout").hidden = false; clearInterval(wait); }
+  }, 300);
+  setTimeout(() => clearInterval(wait), 10000);
+});
 
 async function api(url, body) {
   const headers = { "Content-Type": "application/json" };
