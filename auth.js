@@ -6,7 +6,7 @@ import { pool } from "./db.js";
 const router = Router();
 
 function makeToken(user) {
-  return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
+  return jwt.sign({ id: user.id, role: user.role, name: user.name }, process.env.JWT_SECRET, {
     expiresIn: "7d",
   });
 }

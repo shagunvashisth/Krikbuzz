@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krikbuzz Live</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#eef1f7;--card:#fff;--line:#e3e8f1;--ink:#101a33;--mut:#66718c;--blue:#1746d1;--red:#d92d45;--gold:#f5b301}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.45 Barlow,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:76px}
+header{background:radial-gradient(120% 140% at 50% 0,#2456c9,#0b1d4d 70%);color:#fff;padding:14px 14px 18px}
+.wrap{max-width:1040px;margin:0 auto}
+.top,.teams{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1,h2,#score,.badge{font-family:"Barlow Condensed",system-ui,sans-serif}
+h1{margin:0;font-size:1.5rem}h2{margin:0 0 10px;font-size:1.3rem}
+#net{margin:0;font-size:.8rem;font-weight:600;background:#fff2;border-radius:20px;padding:4px 12px}
+.teams{margin-top:16px;justify-content:center;gap:18px}
+.badge{font-size:1.4rem;font-weight:700;padding:8px 18px;border-radius:12px;background:#fff1;opacity:.6}
+.badge.on{opacity:1;background:#fff;color:#0b1d4d;box-shadow:0 0 0 3px var(--gold)}
+.center{text-align:center}
+#teams{margin-top:12px;opacity:.85}
+#score{font-size:clamp(3.8rem,19vw,6rem);font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+#score small{font-size:.32em;font-weight:600;opacity:.8;margin-left:8px}
+#meta{display:inline-block;background:#0004;border-radius:20px;padding:5px 14px;font-weight:500}
+#who{margin-top:10px;font-weight:600}
+#over{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:12px;min-height:38px}
+#over span,.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none}
+#over span{background:#fff;color:#101a33}
+#over .four,.dot.four{background:#1e88ff;color:#fff}#over .six,.dot.six{background:var(--gold);color:#101a33}#over .out,.dot.out{background:var(--red);color:#fff}
+.dot{background:var(--bg);width:34px;height:34px}
+main{max-width:1040px;margin:0 auto;padding:12px;display:grid;gap:12px}
+.col{display:contents}
+section{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 2px 10px #1020500f;min-width:0}
+.m{color:var(--mut)}header .m{color:#fff}
+ul{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
+li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+li small{display:block;color:var(--mut)}
+input,button,select{font:inherit;min-width:0;min-height:46px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#f7f9fc;color:var(--ink)}
+button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}form input,form select{flex:1 1 140px}
+#answer:not(:empty){background:#eef3ff;border-left:4px solid var(--blue);border-radius:10px;padding:12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px;gap:6px}
+nav button{flex:1;background:none;border:0;color:var(--mut)}
+nav button[aria-pressed=true]{background:#e8eefc;color:var(--blue)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:859px){body:not([data-tab=live]) [data-t=live],body:not([data-tab=predict]) [data-t=predict],body:not([data-tab=chat]) [data-t=chat],body:not([data-tab=ask]) [data-t=ask],body[data-tab=live] #authBox{display:none}}
+@media(min-width:860px){body{padding-bottom:12px}nav{display:none}main{grid-template-columns:1fr 1fr;align-items:start}.col{display:grid;gap:12px}}
+#flash{margin-top:12px;border-radius:14px;padding:12px;text-align:center;font:700 2.4rem/1 "Barlow Condensed",system-ui;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#flash small{display:block;font:600 .95rem Barlow,system-ui;margin-top:4px}
+#flash.four{background:linear-gradient(90deg,#0a66d6,#27a0ff);color:#fff}
+#flash.six{background:linear-gradient(90deg,#f5a300,#ffd54a);color:#101a33}
+#flash.out{background:linear-gradient(90deg,#a80f2a,#ef3b55);color:#fff}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){#flash{animation:none}}
+#feed li.four,#feed li.six,#feed li.out{border-radius:12px;padding:10px;margin:4px 0;border:0;font-weight:600}
+#feed li.four{background:#e3f0ff}#feed li.six{background:#fff3cc}#feed li.out{background:#ffe3e7}
+#high{display:flex;gap:10px;overflow-x:auto;max-height:none;padding-bottom:4px}
+#high li{flex:0 0 140px;display:block;border:0;border-radius:14px;padding:12px;color:#fff;background:#0a66d6}
+#high li.six{background:#f5b301;color:#101a33}#high li.out{background:#d92d45}#high li.m{flex:1;background:none;color:var(--mut)}
+#high b{display:block;font:700 1.7rem "Barlow Condensed",system-ui}
+</style>
+</head>
+<body data-tab="live">
+<header><div class="wrap">
+<div class="top"><h1>Krikbuzz Live</h1><p id="net" role="status">Loading match…</p></div>
+<div class="teams"><span class="badge" id="t1">IND</span><span>vs</span><span class="badge" id="t2">AUS</span></div>
+<div class="center" aria-live="polite"><div id="teams"></div><div id="score">–</div><div id="meta" class="m">Waiting for the next ball</div><div id="who"></div></div>
+<div id="flash" role="status" hidden></div>
+<div id="over" aria-label="Balls in this over"></div>
+</div></header>
+<main>
+<div class="col">
+<section data-t="live"><h2>Highlights</h2><ul id="high"><li class="m">Fours, sixes and wickets appear here.</li></ul></section>
+<section data-t="live"><h2>Ball by ball</h2><ul id="feed"><li class="m">No balls yet.</li></ul></section>
+<section data-t="predict"><h2>Predict next over</h2><div id="next" class="m">Loading…</div>
+<form id="predict"><select id="bucket" aria-label="Runs in the over"><option>0-5</option><option>6-10</option><option>11+</option></select><button>Predict</button></form>
+<p id="predMsg" class="m" role="status"></p></section>
+<section data-t="predict"><h2>Leaderboard</h2><ul id="board"><li class="m">Loading…</li></ul></section>
+</div>
+<div class="col">
+<section id="authBox"><h2>Sign up or log in</h2>
+<p class="m">Needed to predict, chat and ask.</p>
+<form id="auth"><input id="name" aria-label="Name (sign up only)" placeholder="Name (sign up only)"><input id="email" type="email" aria-label="Email" placeholder="Email" required><input id="pass" type="password" aria-label="Password" placeholder="Password" minlength="6" required><button value="signup">Sign up</button><button value="login">Log in</button></form>
+<p id="authMsg" class="m" role="alert"></p></section>
+<section data-t="ask"><h2>Ask the match</h2>
+<form id="ask"><input id="q" aria-label="Question" placeholder="Who is the top scorer?" maxlength="300" required><button>Ask</button><button type="button" id="mic" hidden>🎤 Speak</button></form>
+<p id="answer" role="status"></p></section>
+<section data-t="chat"><h2>Fan chat</h2><ul id="chat"><li class="m">No messages yet.</li></ul>
+<form id="say"><input id="text" aria-label="Chat message" maxlength="300" required><button>Send</button></form>
+<p id="chatMsg" class="m" role="alert"></p></section>
+</div>
+</main>
+<nav aria-label="Sections"><button type="button" data-go="live" aria-pressed="true">Live</button><button type="button" data-go="predict" aria-pressed="false">Predict</button><button type="button" data-go="chat" aria-pressed="false">Chat</button><button type="button" data-go="ask" aria-pressed="false">Ask</button></nav>
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll("nav button").forEach(n => n.onclick = () => {
+  document.body.dataset.tab = n.dataset.go;
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-pressed", x === n));
+  scrollTo(0, 0);
+});
+const M = "/api/matches/demo";
+let overKey = "", token = "", last = 0, next = null, teams = ["India", "Australia"];
+try { token = localStorage.getItem("token") || ""; } catch {}
+$("authBox").hidden = !!token;
+
+async function api(url, body) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = "Bearer " + token;
+  const r = await fetch(url, body ? { method: "POST", headers, body: JSON.stringify(body) } : { headers });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && token) { token = ""; $("authBox").hidden = false; }
+  if (!r.ok) throw new Error(data.error || "Something went wrong");
+  return data;
+}
+
+function add(list, text, top) {
+  const ul = $(list);
+  if (ul.firstElementChild?.className === "m") ul.textContent = "";
+  const li = document.createElement("li");
+  li.textContent = text;
+  top ? ul.prepend(li) : ul.append(li);
+  while (ul.children.length > 60) (top ? ul.lastChild : ul.firstChild).remove();
+  if (!top) ul.scrollTop = ul.scrollHeight;
+}
+
+let flashTimer;
+function flash([kind, title], b) {
+  const box = $("flash"), who = document.createElement("small");
+  who.textContent = kind === "out" ? `${b.batter} b. ${b.bowler}` : `${b.batter} off ${b.bowler}`;
+  box.hidden = true;
+  box.textContent = title;
+  box.append(who);
+  box.className = kind;
+  void box.offsetWidth;
+  box.hidden = false;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => box.hidden = true, 5000);
+}
+
+function showBall(b) {
+  if (b.seq <= last) return;
+  last = b.seq;
+  const s = b.score;
+  $("teams").textContent = teams[s.innings - 1] + " batting, innings " + s.innings;
+  $("score").textContent = `${s.runs}/${s.wickets}`;
+  const ov = document.createElement("small");
+  ov.textContent = ` ${s.overs} ov`;
+  $("score").append(ov);
+  $("meta").textContent = "Run rate " + s.runRate + (s.target ? " · Target " + s.target : "");
+  const key = `${b.cycle}-${b.innings}-${b.over}`;
+  if (key !== overKey) { overKey = key; $("over").textContent = ""; }
+  const chip = document.createElement("span");
+  chip.textContent = b.wicket ? "W" : b.totalRuns + (b.legal ? "" : "*");
+  chip.className = b.wicket ? "out" : b.runs === 6 ? "six" : b.runs === 4 ? "four" : "";
+  $("over").append(chip);
+  $("t1").classList.toggle("on", s.innings === 1);
+  $("t2").classList.toggle("on", s.innings === 2);
+  $("who").textContent = `${b.batter} facing ${b.bowler}`;
+  add("feed", b.commentary || `${b.bowler} to ${b.batter}`, true);
+  const li = $("feed").firstElementChild, dot = chip.cloneNode(true), text = document.createElement("div"), small = document.createElement("small");
+  dot.classList.add("dot");
+  small.textContent = `Over ${b.over}.${b.ball}`;
+  text.append(li.textContent, small);
+  li.textContent = "";
+  li.append(dot, text);
+  const big = b.wicket ? ["out", "WICKET!"] : b.runs === 6 ? ["six", "SIX!"] : b.runs === 4 ? ["four", "FOUR!"] : null;
+  if (big) {
+    li.className = big[0];
+    const card = document.createElement("li"), title = document.createElement("b");
+    card.className = big[0];
+    title.textContent = big[1];
+    card.append(title, `${b.batter}, over ${b.over}.${b.ball}`);
+    if ($("high").firstElementChild?.className === "m") $("high").textContent = "";
+    $("high").prepend(card);
+    while ($("high").children.length > 10) $("high").lastChild.remove();
+    flash(big, b);
+  }
+}
+
+function connect() {
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?matchId=demo&since=${last}`);
+  ws.onopen = () => $("net").textContent = "● Live";
+  ws.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if (d.type === "ball") { showBall(d); loadNext(); }
+    if (d.type === "chat") add("chat", d.name + ": " + d.text);
+  };
+  ws.onclose = () => { $("net").textContent = "Connection lost. Reconnecting…"; setTimeout(connect, 2000); };
+}
+
+async function loadNext() {
+  try {
+    next = await api(M + "/predictions/next");
+    $("next").textContent = `Innings ${next.innings}, over ${next.over + 1}. Locks when the over starts.`;
+  } catch { $("next").textContent = "Could not load the next over."; }
+}
+
+async function loadBoard() {
+  try {
+    const { leaderboard } = await api(M + "/leaderboard");
+    $("board").innerHTML = '<li class="m">No scores yet. Make a prediction!</li>';
+    leaderboard.slice(0, 10).forEach(r => add("board", `${r.rank}. ${r.name}: ${r.points} points`));
+    $("board").scrollTop = 0;
+  } catch { $("board").innerHTML = '<li class="m">Could not load the leaderboard.</li>'; }
+}
+
+function onSubmit(id, msg, fn) {
+  $(id).onsubmit = async e => {
+    e.preventDefault();
+    $(msg).textContent = "Please wait…";
+    try { $(msg).textContent = await fn(e); }
+    catch (err) { $(msg).textContent = token || id === "auth" ? err.message : "Please log in first."; }
+  };
+}
+
+onSubmit("auth", "authMsg", async e => {
+  const d = await api("/api/auth/" + (e.submitter?.value || "login"), { name: $("name").value, email: $("email").value, password: $("pass").value });
+  token = d.token;
+  try { localStorage.setItem("token", token); } catch {}
+  $("authBox").hidden = true;
+  return "";
+});
+onSubmit("predict", "predMsg", async () => {
+  await api(M + "/predictions", { innings: next.innings, over: next.over, bucket: $("bucket").value });
+  return `Saved ${$("bucket").value} for over ${next.over + 1}.`;
+});
+onSubmit("say", "chatMsg", async () => {
+  await api(M + "/chat", { text: $("text").value });
+  $("text").value = "";
+  return "";
+});
+onSubmit("ask", "answer", async () => (await api(M + "/ask", { question: $("q").value })).answer);
+
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Speech) {
+  $("mic").hidden = false;
+  $("mic").onclick = () => {
+    const r = new Speech();
+    r.lang = "en-IN";
+    r.onresult = e => { $("q").value = e.results[0][0].transcript; $("ask").requestSubmit(); };
+    r.onerror = () => $("answer").textContent = "Could not hear you. Please type instead.";
+    r.start();
+  };
+}
+
+(async () => {
+  try {
+    const m = await api(M);
+    teams = [m.teamA, m.teamB];
+    last = Math.max(m.latestSeq - 30, 0);
+    const history = await api(M + "/chat");
+    history.messages.forEach(c => add("chat", c.name + ": " + c.text));
+  } catch { $("net").textContent = "Could not load everything. Trying to connect…"; }
+  connect(); loadNext(); loadBoard(); setInterval(loadBoard, 10000);
+})();
+</script>
+</body>
+</html>
