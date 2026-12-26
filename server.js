@@ -1,6 +1,7 @@
 import "dotenv/config";
 import http from "http";
 import express from "express";
+import { trackActivity } from "./idle.js";
 import { initDb } from "./db.js";
 import authRoutes from "./auth.js";
 import matchRoutes from "./matches.js";
@@ -12,6 +13,8 @@ import { startSimulator } from "./simulator.js";
 import { attachHub } from "./hub.js";
 
 const app = express();
+const server = http.createServer(app);
+trackActivity(app, server);
 app.use(express.json());
 app.use(express.static("public"));
 
@@ -25,7 +28,6 @@ app.use("/api/matches", chatRoutes);
 app.use("/api/matches", predictionRoutes);
 app.use("/api/matches", askRoutes);
 
-const server = http.createServer(app);
 attachHub(server);
 watchFans(server);
 

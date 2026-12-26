@@ -1,3 +1,4 @@
+import { isIdle } from "./idle.js";
 import { pool, getLastBall, toBall } from "./db.js";
 import { applyDelivery, nextContext, isLegal } from "./scoring.js";
 
@@ -98,6 +99,7 @@ export async function startSimulator({ onBall } = {}) {
   );
   last = await getLastBall(DEMO_ID);
   setInterval(() => {
+    if (isIdle()) return;
     bowl().catch((e) => console.error("tick failed:", e.message));
   }, 3000);
 }
