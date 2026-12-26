@@ -7,6 +7,7 @@ import matchRoutes from "./matches.js";
 import chatRoutes from "./chat.js";
 import { startSimulator } from "./simulator.js";
 import { attachHub, broadcast } from "./hub.js";
+import predictionRoutes from "./predictions.js";
 
 const app = express();
 app.use(express.json());
@@ -18,6 +19,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
 app.use("/api/matches", chatRoutes);
+app.use("/api/matches", predictionRoutes);
 
 const server = http.createServer(app);
 attachHub(server);

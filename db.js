@@ -46,6 +46,18 @@ export async function initDb() {
       created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
       PRIMARY KEY (match_id, seq)
     );
+
+    CREATE TABLE IF NOT EXISTS predictions (
+      id         SERIAL PRIMARY KEY,
+      user_id    INTEGER NOT NULL REFERENCES users(id),
+      match_id   TEXT NOT NULL REFERENCES matches(id),
+      cycle      INTEGER NOT NULL,
+      innings    INTEGER NOT NULL,
+      over_no    INTEGER NOT NULL,
+      bucket     TEXT NOT NULL CHECK (bucket IN ('0-5','6-10','11+')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      UNIQUE (user_id, match_id, cycle, innings, over_no)
+    );
   `);
 }
 
