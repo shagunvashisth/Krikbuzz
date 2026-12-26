@@ -44,7 +44,8 @@ router.post("/:id/chat", requireAuth, async (req, res) => {
     if (req.params.id !== "demo") return res.status(404).json({ error: "match not found" });
     const userId = req.user.id ?? req.user.userId ?? req.user.sub;
     if (userId == null) return res.status(401).json({ error: "invalid token" });
-
+    const u = await pool.query("SELECT name FROM users WHERE id = $1", [userId]);
+    const name = u.rows[0]?.name ?? "Fan";
     const text = String(req.body?.text ?? "").trim();
     if (!text || text.length > 300) return res.status(400).json({ error: "text must be 1-300 characters" });
 
@@ -58,7 +59,7 @@ router.post("/:id/chat", requireAuth, async (req, res) => {
     await initChat();
     const r = await pool.query(
       "INSERT INTO chat_messages (match_id, user_id, name, text) VALUES ($1,$2,$3,$4) RETURNING id, name, text, created_at",
-      [req.params.id, String(userId), req.user.name ?? "Fan", text]
+    [req.params.id, String(userId), name, text] 
     );
     const message = r.rows[0];
     broadcast(req.params.id, { type: "chat", ...message });
